@@ -358,6 +358,10 @@ figcaption{font-size:13px;color:var(--muted);margin-top:6px}
 .exam-opts .opt{font-size:14.5px;padding:9px 12px}
 .opt-en{display:block}
 .opt-cn{display:block;font-size:12.5px;color:var(--muted);margin-top:1px;line-height:1.5;font-weight:400}
+#qCard .q-cn,#qCard .opt-cn{display:none}
+#qCard.show-cn .q-cn,#qCard.show-cn .opt-cn{display:block}
+.cn-toggle{margin-left:auto;border:1px solid var(--line);background:#fff;color:var(--steel);border-radius:999px;padding:2px 10px;font-size:12px;cursor:pointer;line-height:1.6}
+.cn-toggle:hover{background:#f2f8fa;border-color:#b9d6e0}
 .q-text .q-en,.q-line .q-en{line-height:1.7}
 .ref-en{margin-top:8px;padding:8px 10px;background:#f2faf7;border-left:3px solid #62b98b;border-radius:6px;font-size:13.5px;line-height:1.65;color:#1f3a30}
 
@@ -840,7 +844,7 @@ function loadProg(){
 function saveProg(){
   try{ localStorage.setItem(PROG_KEY, JSON.stringify(prog)); }catch(e){}
 }
-let quiz = {list:[], idx:0, sel:null, multi:[], submitted:false, revealed:false, fillVal:"", finished:false, overridden:false};
+let quiz = {list:[], idx:0, sel:null, multi:[], submitted:false, revealed:false, fillVal:"", finished:false, overridden:false, cnOn:false};
 
 function qTypeVal(){ return $("#qType").value; }
 function qCatVal(){ return $("#qCat").value; }
@@ -860,7 +864,7 @@ function buildQuizList(){
 }
 function resetQuizState(){
   quiz.sel = null; quiz.multi = []; quiz.submitted = false; quiz.revealed = false;
-  quiz.fillVal = ""; quiz.finished = false; quiz.overridden = false;
+  quiz.fillVal = ""; quiz.finished = false; quiz.overridden = false; quiz.cnOn = false;
 }
 function rebuildQuiz(){
   quiz.list = buildQuizList();
@@ -992,13 +996,14 @@ function renderQuiz(){
   }
 
   box.innerHTML = `
-    <div class="q-meta">${typeBadge(q.type)}${q.hot ? '<span class="badge hot">必考</span>' : ""}<span>${CAT_LABEL[q.cat] || ""}</span><span class="q-index">第 ${quiz.idx+1} / ${quiz.list.length} 题</span></div>
+    <div class="q-meta">${typeBadge(q.type)}${q.hot ? '<span class="badge hot">必考</span>' : ""}<span>${CAT_LABEL[q.cat] || ""}</span><span class="q-index">第 ${quiz.idx+1} / ${quiz.list.length} 题</span>${q.q_en ? `<button type="button" class="cn-toggle" data-act="cn-toggle">${quiz.cnOn ? "隐藏中文" : "显示中文"}</button>` : ""}</div>
     <div class="q-text">${stemHtml(q)}</div>
     ${q.img ? `<figure class="figure"><img src="${q.img}" alt="题目配图"><figcaption class="img-note">看图请回资料：<a href="source-review.pdf" target="_blank" rel="noopener">打开原始复习资料</a></figcaption></figure>` : ""}
     ${body}
     ${feedback}
     <div class="actions">${actions}</div>
   `;
+  box.classList.toggle("show-cn", !!quiz.cnOn);
   if(q.type === "fill" && !quiz.submitted){
     const inp = $("#qFill");
     if(inp){ inp.focus({preventScroll:true}); }
@@ -1026,6 +1031,7 @@ $("#qCard").addEventListener("click", e => {
   else if(a === "next"){ nextQuiz(); }
   else if(a === "prev"){ prevQuiz(); }
   else if(a === "reveal"){ revealQuiz(); }
+  else if(a === "cn-toggle"){ quiz.cnOn = !quiz.cnOn; renderQuiz(); }
   else if(a === "override"){ overrideQuiz(); }
   else if(a === "mark-ok"){ markSubj(true); }
   else if(a === "mark-weak"){ markSubj(false); }
